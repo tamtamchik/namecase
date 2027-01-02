@@ -17,7 +17,7 @@ class HTMLEntities
      */
     public static function adjust(string $name): string
     {
-        $name = mb_ereg_replace_callback(
+        $name = Regex::replaceCallback(
             self::STANDARD_REGEX,
             function ($matches) {
                 return mb_strtolower($matches[0]);
@@ -25,7 +25,7 @@ class HTMLEntities
             $name
         );
 
-        return mb_ereg_replace_callback(
+        return Regex::replaceCallback(
             self::COMMON_REGEX,
             function ($matches) {
                 return mb_strtolower($matches[0]);
@@ -43,13 +43,13 @@ class HTMLEntities
      */
     public static function strip(string $name): string
     {
-        $name = mb_ereg_replace(
+        $name = Regex::replace(
             self::STANDARD_REGEX,
             '',
             $name
         );
 
-        return mb_ereg_replace(
+        return Regex::replace(
             self::COMMON_REGEX,
             '',
             $name

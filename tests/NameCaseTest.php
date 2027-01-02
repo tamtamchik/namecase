@@ -209,6 +209,43 @@ final class NameCaseTest extends TestCase
         }
     }
 
+    /** Combining marks are part of the word they are in. */
+    public function testDecomposedCharacters(): void
+    {
+        $this->assertEquals("Zoe\u{308}lle Nu\u{303}ez", Formatter::nameCase("zoe\u{308}lle nu\u{303}ez"));
+        $this->assertEquals("Rene\u{301} O'Brien", Formatter::nameCase("RENE\u{301} O'BRIEN"));
+    }
+
+    /** Short post-nominals are only recognised at the end of the name, not at the end of each line. */
+    public function testMultipleLines(): void
+    {
+        $this->assertEquals("Yo-Yo Ma\nJane Smith", Formatter::nameCase("yo-yo ma\njane smith"));
+        $this->assertEquals("Jane Smith MA\n", Formatter::nameCase("jane smith ma\n"));
+    }
+
+    public function testInvalidUtf8(): void
+    {
+        $this->assertSame('', Formatter::nameCase("john\xff"));
+    }
+
+    public function testNoDeprecations(): void
+    {
+        $deprecations = [];
+        set_error_handler(function ($level, $message) use (&$deprecations) {
+            $deprecations[] = $message;
+            return true;
+        }, E_DEPRECATED);
+
+        try {
+            Formatter::nameCase('ANGUS MACDONALD III &AMP; JJ VAN DER BERG PHD', ['spanish' => true]);
+        } finally {
+            restore_error_handler();
+            Formatter::setOptions(['spanish' => false]);
+        }
+
+        $this->assertSame([], $deprecations);
+    }
+
     public function testLowerCaseWords(): void
     {
         $properCased = "Prince Philip, Duke of Edinburgh";

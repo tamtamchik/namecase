@@ -200,19 +200,10 @@ class Formatter
             return $name;
         }
 
-        $original = $name;
-
         // Capitalize
         $name = self::capitalize($name);
         foreach (self::getReplacements() as $pattern => $replacement) {
-            $name = mb_ereg_replace($pattern, $replacement, $name);
-
-            // Very difficult to write a test in modern environments
-            // @codeCoverageIgnoreStart
-            if ( ! is_string($name)) {
-                return $original;
-            }
-            // @codeCoverageIgnoreEnd
+            $name = Regex::replace($pattern, $replacement, $name);
         }
 
         $name = self::correctInitialNames($name);
@@ -269,12 +260,12 @@ class Formatter
     {
         $name = mb_strtolower($name);
 
-        $name = mb_ereg_replace_callback('\b\w', function ($matches) {
+        $name = Regex::replaceCallback('\b\w', function ($matches) {
             return mb_strtoupper($matches[0]);
         }, $name);
 
         // Lowercase 's
-        $name = mb_ereg_replace_callback('\'\w\b', function ($matches) {
+        $name = Regex::replaceCallback('\'\w\b', function ($matches) {
             return mb_strtolower($matches[0]);
         }, $name);
 
@@ -293,13 +284,13 @@ class Formatter
         if ( ! self::$options['irish']) return $name;
 
         if (
-            mb_ereg_match('.*?\bMac[A-Za-z]{2,}[^aciozj]\b', $name) ||
-            mb_ereg_match('.*?\bMc', $name)
+            Regex::matches('\bMac[A-Za-z]{2,}[^aciozj]\b', $name) ||
+            Regex::matches('\bMc', $name)
         ) {
             $name = self::updateMac($name);
         }
 
-        return mb_ereg_replace('Macmurdo', 'MacMurdo', $name);
+        return Regex::replace('Macmurdo', 'MacMurdo', $name);
     }
 
     /**
@@ -311,13 +302,13 @@ class Formatter
      */
     private static function updateMac(string $name): string
     {
-        $name = mb_ereg_replace_callback('\b(Ma?c)([A-Za-z]+)', function ($matches) {
+        $name = Regex::replaceCallback('\b(Ma?c)([A-Za-z]+)', function ($matches) {
             return $matches[1] . mb_strtoupper(mb_substr($matches[2], 0, 1)) . mb_substr($matches[2], 1);
         }, $name);
 
         // Now fix "Mac" exceptions
         foreach (self::EXCEPTIONS as $pattern => $replacement) {
-            $name = mb_ereg_replace($pattern, $replacement, $name);
+            $name = Regex::replace($pattern, $replacement, $name);
         }
 
         return $name;
@@ -352,7 +343,7 @@ class Formatter
      */
     private static function correctInitialNames(string $name): string
     {
-        return mb_ereg_replace_callback(self::INITIAL_NAME_REGEX, function ($matches) {
+        return Regex::replaceCallback(self::INITIAL_NAME_REGEX, function ($matches) {
             $match = $matches[0];
 
             if (in_array($matches[1], self::INITIAL_NAME_EXCEPTIONS)) {
@@ -373,7 +364,7 @@ class Formatter
     private static function correctLowerCaseWords(string $name): string
     {
         foreach (self::LOWER_CASE_WORDS as $lowercase) {
-            $name = mb_ereg_replace('\b' . $lowercase . '\b', mb_strtolower($lowercase), $name);
+            $name = Regex::replace('\b' . $lowercase . '\b', mb_strtolower($lowercase), $name);
         }
         return $name;
     }
@@ -411,7 +402,7 @@ class Formatter
      */
     private static function updateRoman(string $name): string
     {
-        return mb_ereg_replace_callback(self::ROMAN_REGEX, function ($matches) {
+        return Regex::replaceCallback(self::ROMAN_REGEX, function ($matches) {
             return mb_strtoupper($matches[0]);
         }, $name);
     }
@@ -426,7 +417,7 @@ class Formatter
     private static function fixConjunction(string $name): string
     {
         foreach (self::CONJUNCTIONS as $conjunction) {
-            $name = mb_ereg_replace('\b' . $conjunction . '\b', mb_strtolower($conjunction), $name);
+            $name = Regex::replace('\b' . $conjunction . '\b', mb_strtolower($conjunction), $name);
         }
         return $name;
     }
@@ -441,8 +432,8 @@ class Formatter
     {
         $postNominals = array_diff(self::POST_NOMINALS, self::$postNominalsExcluded);
         foreach ($postNominals as $postNominal) {
-            $pattern = '\b' . $postNominal . (mb_strlen($postNominal) <= 2 ? '(?=\s*$)' : '\b');
-            $name = mb_ereg_replace($pattern, $postNominal, $name, 'ix');
+            $pattern = '\b' . $postNominal . (mb_strlen($postNominal) <= 2 ? '(?=\s*\z)' : '\b');
+            $name = Regex::replace($pattern, $postNominal, $name, 'i');
         }
         return $name;
     }

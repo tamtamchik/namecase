@@ -4,6 +4,13 @@ All Notable changes to `tamtamchik/namecase` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](http://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Fixed
+
+- Replace the `mb_ereg*` functions, deprecated since PHP 8.6, with PCRE.
+- Recognise short post-nominals such as `MA` only at the end of the name, not at the end of every line.
+
 ## 3.1.0 - 2026-07-05
 
 ### Fixed

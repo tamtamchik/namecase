@@ -149,7 +149,7 @@ composer validate --strict
 composer tests
 ```
 
-CI tests PHP 7.3, 7.4, and 8.0 through 8.5 with `mbstring` enabled.
+CI tests PHP 7.3, 7.4, and 8.0 through 8.6 with `mbstring` enabled.
 Run the command-line examples with:
 
 ```shell
